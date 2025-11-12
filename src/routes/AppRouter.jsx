@@ -3,10 +3,25 @@ import { BrowserRouter as Router, Routes, Route, Navigate} from 'react-router-do
 
 import LoginPage from "../pages/LoginPage";
 import DashboardPage from "../pages/DashboardPage"
+import Layout from "../components/Layout";
+import AccountPage from "../pages/AccountPage";
+import EventListPage from "../pages/EventListPage";
+import CreateEventPage from "../pages/CreateEventPage";
+
+const IS_DEV_MODE = true;
 
 const PrivateRoute = ({children}) => {
+
+    if (IS_DEV_MODE){
+        return children;
+    }
+
     const isAuthenticated = localStorage.getItem(authToken);
-    return isAuthenticated ? children : <Navigate to= "/login"/>
+    if (!isAuthenticated) {
+        return <Navigate to="/login" replace />; 
+    }
+
+    return children;
 };
 
 const AppRouter = () => {
@@ -16,14 +31,13 @@ const AppRouter = () => {
 
                 <Route path="/login" element= {<LoginPage/>} />
 
-                <Route
-                    path= "/dashboard"
-                    element={
-                        <PrivateRoute>
-                            <DashboardPage/>
-                        </PrivateRoute>
-                    }
-                />
+                <Route path= "/dashboard" element={<PrivateRoute> <Layout/> </PrivateRoute>}>
+                    
+                    <Route index element={<EventListPage />}/>
+                    <Route path="eventos" element={<EventListPage />}/>
+                    <Route path="cuenta" element={<AccountPage />}/>
+                    <Route path="crear-evento" element={<CreateEventPage/>}/>
+                </Route>
 
                 <Route path="*" element={<Navigate to = "/login"/>} />
             </Routes>

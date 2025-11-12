@@ -18,6 +18,13 @@ const LoginPage = () => {
         try{
             const userData = await login({ email, password});
             console.log('Login exitoso', userData);
+
+            if (userData && userData.Token) {
+                localStorage.setItem('authToken', userData.token);
+            }
+
+            navigate('/dashboard')
+
         } catch (err) {
             setError(err.message);
         } finally {

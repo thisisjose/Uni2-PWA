@@ -123,6 +123,38 @@ const CreateEventPage = () => {
                     </div>
 
                     <div className="form-group">
+                        <label htmlFor="locacion" className="form-label">
+                            Locación <span className="required-star">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="nombre"
+                            name="nombre"
+                            value={formData.nombre}
+                            onChange={handleInputChange}
+                            required
+                            className="input-field"
+                            placeholder="Ej: Cd Obregon"
+                        />
+                    </div>
+
+                    <div className="form-group">
+                        <label htmlFor="participantes" className="form-label">
+                            Participantes <span className="required-star">*</span>
+                        </label>
+                        <input
+                            type="text"
+                            id="nombre"
+                            name="nombre"
+                            value={formData.nombre}
+                            onChange={handleInputChange}
+                            required
+                            className="input-field"
+                            placeholder="Ej: UTS"
+                        />
+                    </div>
+
+                    <div className="form-group">
                         <label htmlFor="imagen" className="form-label">
                             Imagen del Evento (Opcional)
                         </label>

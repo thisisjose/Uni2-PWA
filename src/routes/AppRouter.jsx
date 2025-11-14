@@ -8,7 +8,7 @@ import AccountPage from "../pages/AccountPage";
 import EventListPage from "../pages/EventListPage";
 import CreateEventPage from "../pages/CreateEventPage";
 
-const IS_DEV_MODE = true;
+const IS_DEV_MODE = false;
 const AUTH_KEY = 'authToken';
 
 const PrivateRoute = ({children}) => {

@@ -11,8 +11,12 @@ const EventListPage = () => {
     useEffect(() => {
         const fetchEvents = async () => {
             try {
-                const data = await getEvents();
-                setEvents(data);
+                const responseData = await getEvents(); 
+                if (responseData && Array.isArray(responseData.data)) {
+                    setEvents(responseData.data);
+                } else {
+                    setEvents([]); 
+                }
             } catch (err) {
                 setError(err.message)
             } finally {
@@ -29,11 +33,11 @@ const EventListPage = () => {
 
     return (
         <div className="event-list-page">
-            <h2>Lista de eventos</h2>
+            <h2>Lista de eventos ({events.length} encontrados)</h2>
             <div className="record-list">
                 {events.length > 0 ? (
                     events.map((event) => (
-                        <RecordItem key={event.id} record={event}/>
+                        <RecordItem key={event._id} record={event}/>
                     ))
                 ) : (
                     <p>No hay eventos registrados.</p>

@@ -9,6 +9,7 @@ import EventListPage from "../pages/EventListPage";
 import CreateEventPage from "../pages/CreateEventPage";
 
 const IS_DEV_MODE = true;
+const AUTH_KEY = 'authToken';
 
 const PrivateRoute = ({children}) => {
 
@@ -16,7 +17,7 @@ const PrivateRoute = ({children}) => {
         return children;
     }
 
-    const isAuthenticated = localStorage.getItem(authToken);
+    const isAuthenticated = localStorage.getItem(AUTH_KEY);
     if (!isAuthenticated) {
         return <Navigate to="/login" replace />; 
     }

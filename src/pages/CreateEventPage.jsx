@@ -6,6 +6,8 @@ const CreateEventPage = () => {
         name: "",
         description: "",
         date: "",
+        location: "",
+        participants: "",
         image: null,
     });
 
@@ -128,9 +130,9 @@ const CreateEventPage = () => {
                         </label>
                         <input
                             type="text"
-                            id="nombre"
-                            name="nombre"
-                            value={formData.nombre}
+                            id="locacion"
+                            name="locacion"
+                            value={formData.locacion}
                             onChange={handleInputChange}
                             required
                             className="input-field"
@@ -144,9 +146,9 @@ const CreateEventPage = () => {
                         </label>
                         <input
                             type="text"
-                            id="nombre"
-                            name="nombre"
-                            value={formData.nombre}
+                            id="participantes"
+                            name="participantes"
+                            value={formData.participantes}
                             onChange={handleInputChange}
                             required
                             className="input-field"

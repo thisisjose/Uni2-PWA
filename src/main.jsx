@@ -5,14 +5,20 @@ import App from './App'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 
-const rootElement = document.getElementById('root');
-
-if (rootElement) {
-  ReactDOM.createRoot(rootElement).render(
-    <React.StrictMode>
-      <App/>
-    </React.StrictMode>
-  );
-} else {
-  console.error("No se encontróel elemento con ID 'root' en el HTML");
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/service-worker.js')
+      .then(registration => {
+        console.log('ServiceWorker registrado con éxito:', registration);
+      })
+      .catch(error => {
+        console.log('Fallo en el registro de ServiceWorker:', error);
+      });
+  });
 }
+
+ReactDOM.createRoot(document.getElementById('root')).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+)

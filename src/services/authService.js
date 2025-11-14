@@ -2,7 +2,23 @@ import axios from 'axios';
 
 const API_URL = '';
 
+const TEST_EMAIL = 'pwa@test';
+const TEST_PASSWORD = 'pwa123'
+
 export const login = async ({ email, password }) => {
+
+  if (email === TEST_EMAIL && password === TEST_PASSWORD) {
+    console.log('--- USANDO MOCK DE USUARIO DE PRUEBA ---');
+    
+    return {
+      success: true,
+      user: { id: 1, email: TEST_EMAIL, name: 'Usuario de Prueba' },
+      token: 'mock-jwt-token-para-pruebas',
+      message: 'Autenticación exitosa (MOCK)',
+    };
+  }
+
+
   try {
     const response = await axios.post(API_URL, {
       email,

@@ -1,4 +1,5 @@
-import React, {useState } from 'react';
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom'; // <-- 1. Importar useNavigate
 import InputField from '../components/InputField';
 import { login } from '../services/authService';
 import '../styles/LoginPage.css'
@@ -9,6 +10,8 @@ const LoginPage = () => {
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    
+    const navigate = useNavigate(); 
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -18,15 +21,15 @@ const LoginPage = () => {
         try{
             const userData = await login({ email, password});
             console.log('Login exitoso', userData);
-
-            if (userData && userData.Token) {
+            if (userData && userData.token) {
                 localStorage.setItem('authToken', userData.token);
+                navigate('/dashboard')
+            } else {
+                throw new Error("Inicio de sesión exitoso, pero no se recibió el token.");
             }
 
-            navigate('/dashboard')
-
         } catch (err) {
-            setError(err.message);
+            setError(err.message); 
         } finally {
             setLoading(false)
         }

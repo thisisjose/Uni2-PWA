@@ -1,4 +1,4 @@
-const CACHE_NAME = 'cache-pwa-v1';
+const CACHE_NAME = 'cache-pwa-3';
 const urlsToCache = [
   '/', 
   '/index.html',

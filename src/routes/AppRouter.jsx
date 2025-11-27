@@ -2,7 +2,6 @@ import React from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate} from 'react-router-dom';
 
 import LoginPage from "../pages/LoginPage";
-import DashboardPage from "../pages/DashboardPage"
 import Layout from "../components/Layout";
 import AccountPage from "../pages/AccountPage";
 import EventListPage from "../pages/EventListPage";

@@ -40,3 +40,17 @@
 .read-the-docs {
   color: #888;
 }
+
+/* Status del internet */
+
+.app-main-layout {
+  min-height: 100vh;
+  position: relative; 
+}
+
+.network-indicator {
+  position: fixed; 
+  top: 10px;      
+  right: 10px;    
+  z-index: 1000;
+}

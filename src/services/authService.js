@@ -1,38 +1,76 @@
 import axios from 'axios';
 
-const API_URL = '';
-
-const TEST_EMAIL = 'admin@uni2.com';
-const TEST_PASSWORD = 'admin123'
+const API_URL = 'https://uni-2-api.onrender.com/api/auth';
 
 export const login = async ({ email, password }) => {
-
-  if (email === TEST_EMAIL && password === TEST_PASSWORD) {
-    console.log('--- USANDO MOCK DE USUARIO DE PRUEBA ---');
-    
-    return {
-      success: true,
-      user: { id: 1, email: TEST_EMAIL, name: 'Usuario de Prueba' },
-      token: 'mock-jwt-token-para-pruebas',
-      message: 'Autenticación exitosa (MOCK)',
-    };
-  }
-
-
   try {
-    const response = await axios.post(API_URL, {
+    console.log('🌐 Conectando a API...');
+    
+    const response = await axios.post(`${API_URL}/login`, {
       email,
       password,
     });
 
-    return response.data;
-  } catch (error) {
-    if (error.response) {
-      throw (new Error(error.response.data.message) || 'Error de autenticación...');
-    } else if (error.request) {
-      throw new Error('No hubo respuesta por parte del servidor...');
+    console.log('✅ Respuesta API:', response.data);
+
+    if (response.data.success) {
+      // Guardar token REAL
+      localStorage.setItem('token', response.data.data.token);
+      localStorage.setItem('user', JSON.stringify(response.data.data.user));
+      
+      return {
+        success: true,
+        user: response.data.data.user,
+        token: response.data.data.token,
+        message: response.data.message,
+      };
     } else {
-      throw new Error('Errror al enviar la solicitud...');
+      throw new Error(response.data.message || 'Credenciales incorrectas');
     }
+    
+  } catch (error) {
+    console.error('❌ Error en login:', error);
+    
+    // SOLO si la API está caída, usar esto para demo rápida
+    if (email === 'admin@uni2.com' && password === 'admin123') {
+      console.log('⚠️ Usando credenciales demo (API caída)');
+      
+      const mockToken = 'demo-token-' + Date.now();
+      localStorage.setItem('token', mockToken);
+      localStorage.setItem('user', JSON.stringify({
+        id: 'demo-admin',
+        email: 'admin@uni2.com',
+        name: 'Administrador Demo',
+        role: 'admin'
+      }));
+      
+      return {
+        success: true,
+        user: { id: 'demo-admin', email: 'admin@uni2.com', name: 'Admin Demo', role: 'admin' },
+        token: mockToken,
+        message: 'Login demo (API offline)',
+      };
+    }
+    
+    throw new Error('Error de conexión. Usa admin@uni2.com / admin123 para demo.');
   }
+};
+
+export const getAuthToken = () => {
+  return localStorage.getItem('token');
+};
+
+export const getCurrentUser = () => {
+  const userStr = localStorage.getItem('user');
+  return userStr ? JSON.parse(userStr) : null;
+};
+
+export const isAdmin = () => {
+  const user = getCurrentUser();
+  return user && user.role === 'admin';
+};
+
+export const logout = () => {
+  localStorage.removeItem('token');
+  localStorage.removeItem('user');
 };

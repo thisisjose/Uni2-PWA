@@ -1,73 +1,127 @@
 import React, { useState } from "react";
-import '../styles/CreateEventPage.css'
+import { createEvent } from "../services/eventService";
+import { isAdmin } from "../services/authService";
+import '../styles/CreateEventPage.css';
 
 const CreateEventPage = () => {
-    const [formData, setFormData] = React.useState({
-        name: "",
+    const [formData, setFormData] = useState({
+        title: "",
         description: "",
         date: "",
         location: "",
-        participants: "",
-        image: null,
+        organizer: "",
+        targetGoal: 0,
+        category: "other"
     });
 
     const [isSaving, setIsSaving] = useState(false);
     const [message, setMessage] = useState('');
+    const [messageType, setMessageType] = useState('');
+
+    // Verificar si es admin
+    React.useEffect(() => {
+        if (!isAdmin()) {
+            setMessage('❌ Solo administradores pueden crear eventos');
+            setMessageType('error');
+        }
+    }, []);
 
     const handleInputChange = (e) => {
         const { name, value } = e.target;
         setFormData(prevData => ({
             ...prevData,
-            [name]: value,
+            [name]: name === 'targetGoal' ? parseInt(value) || 0 : value,
         }));
-    }
-
-    const handleImageChange = (e) => {
-        const file = e.target.files ? e.target.files[0] : null;
-        setFormData(prevData => ({
-            ...prevData,
-            image: file,
-        }));
-    }
+    };
 
     const handleSubmit = async (e) => {
-        e,preventDefault();
+        e.preventDefault();
 
-        if (!formData.name || !formData.description || !formData.date){
-            setMessage('Completa los campos obligatorios (Nombre, Descripción, Fecha).')
+        if (!isAdmin()) {
+            setMessage('❌ Solo administradores pueden crear eventos');
+            setMessageType('error');
+            return;
+        }
+
+        if (!formData.title || !formData.description || !formData.date || !formData.location) {
+            setMessage('Completa los campos obligatorios');
+            setMessageType('error');
+            return;
         }
 
         setIsSaving(true);
-        setMessage('')
+        setMessage('');
+        setMessageType('');
 
-        console.log('- Datos paea guardar -');
-        console.log('Nombre:', formData.name);
-        console.log('Descripcion:', formData.description);
-        console.log('Fecha:', formData.date);
-        console.log('Archivo de imagen:'. formData.image ? formData.image.name : 'No proporcionado')
+        try {
+            const eventData = {
+                title: formData.title,
+                description: formData.description,
+                date: new Date(formData.date).toISOString(),
+                location: formData.location,
+                organizer: formData.organizer || "Organizador",
+                targetGoal: formData.targetGoal,
+                category: formData.category
+            };
 
+            const result = await createEvent(eventData);
 
-        await new Promise(resolve => setTimeout(resolve, 2000));
-
-        setIsSaving(false);
-        setMessage('Evento guardado')
-
-        setFormData({
-            name: '',
-            description: '',
-            date: '',
-            image: null,
-        });
-        e.target.reset();
+            if (result.success) {
+                setMessage('✅ Evento creado exitosamente');
+                setMessageType('success');
+                
+                // Limpiar formulario
+                setFormData({
+                    title: "",
+                    description: "",
+                    date: "",
+                    location: "",
+                    organizer: "",
+                    targetGoal: 0,
+                    category: "other"
+                });
+                
+                setTimeout(() => {
+                    setMessage('');
+                    setMessageType('');
+                }, 3000);
+            } else {
+                setMessage(`❌ ${result.message}`);
+                setMessageType('error');
+            }
+        } catch (error) {
+            setMessage(`❌ Error: ${error.message}`);
+            setMessageType('error');
+        } finally {
+            setIsSaving(false);
+        }
     };
 
+    const getMessageClass = () => {
+        return messageType === 'success' ? 'alert-success' : 'alert-error';
+    };
+
+    // Si no es admin, mostrar mensaje
+    if (!isAdmin()) {
         return (
+            <div className="form-page-container">
+                <div className="form-card">
+                    <h1 className="card-title">Crear Evento</h1>
+                    <div className="alert-error" style={{ padding: '20px', textAlign: 'center' }}>
+                        <h3>Acceso Restringido</h3>
+                        <p>Solo usuarios administradores pueden crear eventos.</p>
+                        <p>Inicia sesión como administrador para continuar.</p>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
+    return (
         <div className="form-page-container">
             <div className="form-card">
+                <h1 className="card-title">Crear Nueva Campaña</h1>
                 
-                <h1 className="card-title">
-                    Crear Nuevo Evento
-                </h1>
                 {message && (
                     <div className={`alert-base ${getMessageClass()}`}>
                         {message}
@@ -75,122 +129,122 @@ const CreateEventPage = () => {
                 )}
 
                 <form onSubmit={handleSubmit} className="form-body">
-                    
                     <div className="form-group">
-                        <label htmlFor="nombre" className="form-label">
-                            Nombre del Evento <span className="required-star">*</span>
+                        <label htmlFor="title" className="form-label">
+                            Título <span className="required-star">*</span>
                         </label>
                         <input
                             type="text"
-                            id="nombre"
-                            name="nombre"
-                            value={formData.nombre}
+                            id="title"
+                            name="title"
+                            value={formData.title}
                             onChange={handleInputChange}
                             required
                             className="input-field"
-                            placeholder="Ej: Conferencia de Tecnología 2024"
+                            placeholder="Nombre de la campaña"
                         />
                     </div>
 
                     <div className="form-group">
-                        <label htmlFor="descripcion" className="form-label">
+                        <label htmlFor="description" className="form-label">
                             Descripción <span className="required-star">*</span>
                         </label>
                         <textarea
-                            id="descripcion"
-                            name="descripcion"
-                            value={formData.descripcion}
+                            id="description"
+                            name="description"
+                            value={formData.description}
                             onChange={handleInputChange}
                             required
                             rows="4"
                             className="input-field textarea-field"
-                            placeholder="Detalles sobre el evento, agenda y ponentes."
+                            placeholder="Describe la campaña"
                         ></textarea>
                     </div>
 
                     <div className="form-group">
-                        <label htmlFor="fecha" className="form-label">
-                            Fecha <span className="required-star">*</span>
+                        <label htmlFor="date" className="form-label">
+                            Fecha y Hora <span className="required-star">*</span>
                         </label>
                         <input
-                            type="date"
-                            id="fecha"
-                            name="fecha"
-                            value={formData.fecha}
+                            type="datetime-local"
+                            id="date"
+                            name="date"
+                            value={formData.date}
                             onChange={handleInputChange}
                             required
-                            min={new Date().toISOString().split('T')[0]}
                             className="input-field"
                         />
                     </div>
 
                     <div className="form-group">
-                        <label htmlFor="locacion" className="form-label">
-                            Locación <span className="required-star">*</span>
+                        <label htmlFor="location" className="form-label">
+                            Ubicación <span className="required-star">*</span>
                         </label>
                         <input
                             type="text"
-                            id="locacion"
-                            name="locacion"
-                            value={formData.locacion}
+                            id="location"
+                            name="location"
+                            value={formData.location}
                             onChange={handleInputChange}
                             required
                             className="input-field"
-                            placeholder="Ej: Cd Obregon"
+                            placeholder="Lugar del evento"
                         />
                     </div>
 
                     <div className="form-group">
-                        <label htmlFor="participantes" className="form-label">
-                            Participantes <span className="required-star">*</span>
+                        <label htmlFor="organizer" className="form-label">
+                            Organizador
                         </label>
                         <input
                             type="text"
-                            id="participantes"
-                            name="participantes"
-                            value={formData.participantes}
+                            id="organizer"
+                            name="organizer"
+                            value={formData.organizer}
                             onChange={handleInputChange}
-                            required
                             className="input-field"
-                            placeholder="Ej: UTS"
+                            placeholder="Quién organiza"
                         />
                     </div>
 
                     <div className="form-group">
-                        <label htmlFor="imagen" className="form-label">
-                            Imagen del Evento (Opcional)
+                        <label htmlFor="targetGoal" className="form-label">
+                            Meta de Voluntarios
                         </label>
                         <input
-                            type="file"
-                            id="imagen"
-                            name="imagen"
-                            accept="image/*"
-                            onChange={handleImageChange}
-                            className="input-file"
+                            type="number"
+                            id="targetGoal"
+                            name="targetGoal"
+                            value={formData.targetGoal}
+                            onChange={handleInputChange}
+                            min="0"
+                            className="input-field"
+                            placeholder="Ej: 50"
                         />
-                         {formData.imagen && (
-                            <p className="file-info-text">
-                                Archivo seleccionado: {formData.imagen.name}
-                            </p>
-                        )}
                     </div>
 
-                    <button
-                        type="submit"
-                        disabled={isSaving}
-                        className="save-button"
-                    >
-                        {isSaving ? (
-                            <>
-                                <svg className="spinner-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                                </svg>
-                                Guardando...
-                            </>
-                        ) : (
-                            'Guardar Evento'
-                        )}
+                    <div className="form-group">
+                        <label htmlFor="category" className="form-label">
+                            Categoría
+                        </label>
+                        <select
+                            id="category"
+                            name="category"
+                            value={formData.category}
+                            onChange={handleInputChange}
+                            className="input-field"
+                        >
+                            <option value="food">Alimentos</option>
+                            <option value="clothes">Ropa</option>
+                            <option value="books">Libros</option>
+                            <option value="toys">Juguetes</option>
+                            <option value="medical">Medicinas</option>
+                            <option value="other">Otros</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" disabled={isSaving} className="save-button">
+                        {isSaving ? 'Creando...' : 'Crear Campaña'}
                     </button>
                 </form>
             </div>

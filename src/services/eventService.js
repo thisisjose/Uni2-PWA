@@ -1,45 +1,100 @@
-import localforage from 'localforage';
+import { getAuthToken } from './authService';
 
-const API_URL = 'https://uni-2-api.onrender.com/api'; 
-const EVENTS_ENDPOINT = API_URL + '/events';
-const EVENT_STORE = 'events_list_cache'; 
+const API_URL = 'https://uni-2-api.onrender.com/api';
 
-export const getEvents = async () => {
-    console.log('--- Intentando obtener eventos (Cache-First) ---');
-
-    try {
-        const cachedData = await localforage.getItem(EVENT_STORE);
-        if (cachedData) {
-            console.log('Mostrando eventos desde IndexedDB (OFFLINE)');
-            return cachedData;
-        }
-    } catch (error) {
-        console.warn("Advertencia: No se pudo leer la caché local. Intentando red.", error);
-    }
-   
-    try {
-        const response = await fetch(EVENTS_ENDPOINT, {
-            method: 'GET',
-            headers: {
-                'Content-Type': 'application/json',
-            },
-        });
-
-        if (!response.ok) {
-            const errorData = await response.json().catch(() => ({ message: 'Error desconocido' }));
-            throw new Error(`Error al obtener eventos. Código: ${response.status}. Mensaje: ${errorData.message || 'Error de la API'}`);
-        }
-
-        const data = await response.json(); 
-        
-        await localforage.setItem(EVENT_STORE, data);
-        console.log('Eventos actualizados y guardados en IndexedDB.');
-        
-        return data;
-
-    } catch (error) {
-        console.error("Error en getEvents:", error);
+// Crear evento (SOLO ADMIN)
+export const createEvent = async (eventData) => {
+  try {
+    const token = getAuthToken();
     
-        throw new Error(`No se pudieron cargar los eventos. Motivo: ${error.message}. Verifica tu conexión.`);
+    if (!token) {
+      throw new Error('Debes iniciar sesión para crear eventos');
     }
+
+    console.log('📤 Creando evento:', eventData);
+
+    const response = await fetch(`${API_URL}/events`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify(eventData)
+    });
+
+    const data = await response.json();
+    console.log('📥 Respuesta:', data);
+
+    if (!response.ok) {
+      throw new Error(data.message || 'Error al crear evento');
+    }
+
+    return { success: true, data: data.data };
+    
+  } catch (error) {
+    console.error('Error en createEvent:', error);
+    return { 
+      success: false, 
+      message: error.message 
+    };
+  }
+};
+
+// Obtener todos los eventos
+export const getEvents = async () => {
+  try {
+    console.log('📥 Obteniendo eventos...');
+    
+    const response = await fetch(`${API_URL}/events`);
+    const data = await response.json();
+    
+    if (!response.ok) {
+      throw new Error(data.message || 'Error al obtener eventos');
+    }
+
+    return { success: true, data: data.data };
+    
+  } catch (error) {
+    console.error('Error en getEvents:', error);
+    return { 
+      success: false, 
+      message: error.message 
+    };
+  }
+};
+
+// Unirse a evento
+export const joinEvent = async (eventId) => {
+  try {
+    const token = getAuthToken();
+    
+    if (!token) {
+      throw new Error('Debes iniciar sesión para unirte');
+    }
+
+    console.log('🤝 Uniéndose al evento:', eventId);
+
+    const response = await fetch(`${API_URL}/events/${eventId}/join`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json'
+      }
+    });
+
+    const data = await response.json();
+    
+    if (!response.ok) {
+      throw new Error(data.message || 'Error al unirse');
+    }
+
+    return { success: true, data: data.data };
+    
+  } catch (error) {
+    console.error('Error en joinEvent:', error);
+    return { 
+      success: false, 
+      message: error.message 
+    };
+  }
 };

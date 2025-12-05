@@ -1,26 +1,28 @@
-const CACHE_NAME = 'cache-pwa-3';
+const CACHE_NAME = 'uni2-pwa-cache-v1';
 const urlsToCache = [
-  '/', 
+  '/',
   '/index.html',
-  //'/dashboard', 
-  '/vite.svg',
-  //'/styles/LoginPage.css',
-  //'/styles/EventListPage.css',
+  '/manifest.json',
   '/icons/img.png',
-  '/manifest.json'
+  // Rutas de tu app para cachear
+  '/dashboard',
+  '/events', 
+  '/create-event',
+  '/login'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => {
-        console.log('Opened cache');
+        console.log('📦 Cache abierto:', CACHE_NAME);
         return cache.addAll(urlsToCache);
       })
   );
 });
 
 self.addEventListener('fetch', (event) => {
+  // NO cachear llamadas a la API - siempre ir a internet
   if (event.request.url.includes('https://uni-2-api.onrender.com/api/')) {
     return;
   }
@@ -29,6 +31,7 @@ self.addEventListener('fetch', (event) => {
     caches.match(event.request)
       .then((response) => {
         if (response) {
+          console.log('📂 Sirviendo desde cache:', event.request.url);
           return response;
         }
 
@@ -46,15 +49,27 @@ self.addEventListener('fetch', (event) => {
             caches.open(CACHE_NAME)
               .then(cache => {
                 cache.put(event.request, responseToCache);
+                console.log('💾 Guardado en cache:', event.request.url);
               });
 
             return networkResponse; 
           })
           .catch(() => {
+            // Si es navegación, devolver index.html
             if (event.request.mode === 'navigate') {
               return caches.match('/index.html');
             }
-            return new Response(null, { status: 404, statusText: 'Resource Not Found (Offline)' });
+            
+            // Si es imagen, devolver icono por defecto
+            if (event.request.destination === 'image') {
+              return caches.match('/icons/img.png');
+            }
+            
+            // Para otros recursos, mensaje offline
+            return new Response(
+              '<h3>Modo Offline</h3><p>No hay conexión a internet.</p>',
+              { headers: { 'Content-Type': 'text/html' } }
+            );
           });
       })
   );
@@ -67,10 +82,18 @@ self.addEventListener('activate', (event) => {
       return Promise.all(
         cacheNames.map((cacheName) => {
           if (cacheWhitelist.indexOf(cacheName) === -1) {
+            console.log('🧹 Eliminando cache viejo:', cacheName);
             return caches.delete(cacheName);
           }
         })
       );
     })
   );
+});
+
+// Manejar mensajes (para actualizaciones)
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.action === 'skipWaiting') {
+    self.skipWaiting();
+  }
 });

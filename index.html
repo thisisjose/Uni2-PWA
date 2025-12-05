@@ -5,13 +5,70 @@
     <link rel="icon" type="image/svg+xml" href="/vite.svg" /> 
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     
+    <!-- PWA Metadata -->
     <link rel="manifest" href="/manifest.json" /> 
-    <meta name="theme-color" content="#1976D2" />
+    <meta name="theme-color" content="#3b82f6" />
+    <meta name="description" content="Plataforma para centralizar campañas solidarias">
     
-    <title>UNI2-PWA</title> 
+    <!-- iOS PWA support -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    
+    <title>UNI2 - Plataforma Solidaria</title> 
 </head>
 <body>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
+    
+    <!-- Service Worker Registration -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('/service-worker.js')
+                    .then(registration => {
+                        console.log('✅ Service Worker registrado:', registration.scope);
+                        
+                        // Verificar actualizaciones
+                        registration.addEventListener('updatefound', () => {
+                            const newWorker = registration.installing;
+                            console.log('🔄 Nueva versión del Service Worker encontrada');
+                            
+                            newWorker.addEventListener('statechange', () => {
+                                if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                                    console.log('✨ Nueva versión lista. Recarga para actualizar.');
+                                }
+                            });
+                        });
+                    })
+                    .catch(error => {
+                        console.log('❌ Error registrando Service Worker:', error);
+                    });
+            });
+        }
+
+        // Detectar cambios en la conexión
+        const updateOnlineStatus = () => {
+            const statusDisplay = document.getElementById('connection-status');
+            if (navigator.onLine) {
+                console.log('🌐 Conexión restaurada');
+                if (statusDisplay) {
+                    statusDisplay.textContent = 'Conectado';
+                    statusDisplay.style.backgroundColor = '#10b981';
+                }
+            } else {
+                console.log('📴 Sin conexión - Modo offline activado');
+                if (statusDisplay) {
+                    statusDisplay.textContent = 'Offline';
+                    statusDisplay.style.backgroundColor = '#ef4444';
+                }
+            }
+        };
+
+        window.addEventListener('online', updateOnlineStatus);
+        window.addEventListener('offline', updateOnlineStatus);
+        
+        // Ejecutar al cargar
+        updateOnlineStatus();
+    </script>
 </body>
 </html>

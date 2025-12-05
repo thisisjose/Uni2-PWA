@@ -1,20 +1,25 @@
 {
-  "name": "Gestor de Eventos PWA",
-  "short_name": "Eventos PWA",
-  "start_url": "/dashboard",
+  "name": "Uni-2 Plataforma Solidaria",
+  "short_name": "Uni-2",
+  "description": "Centraliza y gestiona campañas solidarias en tu comunidad",
+  "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#1976D2",
+  "theme_color": "#3b82f6",
   "icons": [
     {
       "src": "/icons/img.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
-      "src": "/icons/img.png",
+      "src": "/icons/img.png", 
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
-  ]
+  ],
+  "scope": "/",
+  "orientation": "portrait"
 }

@@ -4,17 +4,17 @@ const API_URL = 'https://uni-2-api.onrender.com/api/auth';
 
 export const login = async ({ email, password }) => {
   try {
-    console.log('🌐 Conectando a API...');
+    console.log('🔐 Intentando login con:', email);
     
+    // Primero intentar con API real
     const response = await axios.post(`${API_URL}/login`, {
       email,
       password,
     });
 
-    console.log('✅ Respuesta API:', response.data);
+    console.log('✅ Login exitoso:', response.data);
 
     if (response.data.success) {
-      // Guardar token REAL
       localStorage.setItem('token', response.data.data.token);
       localStorage.setItem('user', JSON.stringify(response.data.data.user));
       
@@ -29,30 +29,47 @@ export const login = async ({ email, password }) => {
     }
     
   } catch (error) {
-    console.error('❌ Error en login:', error);
+    console.log('⚠️ API no disponible, usando modo demo...');
     
-    // SOLO si la API está caída, usar esto para demo rápida
-    if (email === 'admin@uni2.com' && password === 'admin123') {
-      console.log('⚠️ Usando credenciales demo (API caída)');
+    // MODO DEMO para presentación (funciona sin API)
+    const DEMO_USERS = {
+      'admin@uni2.com': {
+        password: 'admin123',
+        user: { 
+          id: 'admin-demo', 
+          email: 'admin@uni2.com', 
+          name: 'Administrador Demo', 
+          role: 'admin' 
+        },
+        token: 'demo-token-admin-' + Date.now()
+      },
+      'voluntario@uni2.com': {
+        password: 'vol123', 
+        user: {
+          id: 'user-demo',
+          email: 'voluntario@uni2.com',
+          name: 'Voluntario Demo',
+          role: 'user'
+        },
+        token: 'demo-token-user-' + Date.now()
+      }
+    };
+
+    if (DEMO_USERS[email] && DEMO_USERS[email].password === password) {
+      const userData = DEMO_USERS[email];
       
-      const mockToken = 'demo-token-' + Date.now();
-      localStorage.setItem('token', mockToken);
-      localStorage.setItem('user', JSON.stringify({
-        id: 'demo-admin',
-        email: 'admin@uni2.com',
-        name: 'Administrador Demo',
-        role: 'admin'
-      }));
+      localStorage.setItem('token', userData.token);
+      localStorage.setItem('user', JSON.stringify(userData.user));
       
       return {
         success: true,
-        user: { id: 'demo-admin', email: 'admin@uni2.com', name: 'Admin Demo', role: 'admin' },
-        token: mockToken,
-        message: 'Login demo (API offline)',
+        user: userData.user,
+        token: userData.token,
+        message: 'Login exitoso (Modo Demo)',
       };
     }
     
-    throw new Error('Error de conexión. Usa admin@uni2.com / admin123 para demo.');
+    throw new Error('Credenciales incorrectas. Usa: admin@uni2.com / admin123');
   }
 };
 
@@ -73,4 +90,5 @@ export const isAdmin = () => {
 export const logout = () => {
   localStorage.removeItem('token');
   localStorage.removeItem('user');
+  console.log('👋 Sesión cerrada');
 };

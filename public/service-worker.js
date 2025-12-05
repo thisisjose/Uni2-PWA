@@ -21,7 +21,7 @@ self.addEventListener('install', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  if (event.request.url.includes('https://unidos-api-1.onrender.com/')) {
+  if (event.request.url.includes('https://uni-2-api.onrender.com/api/')) {
     return;
   }
   

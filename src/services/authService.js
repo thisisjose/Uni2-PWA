@@ -2,8 +2,8 @@ import axios from 'axios';
 
 const API_URL = '';
 
-const TEST_EMAIL = 'pwa@test';
-const TEST_PASSWORD = 'pwa123'
+const TEST_EMAIL = 'admin@uni2.com';
+const TEST_PASSWORD = 'admin123'
 
 export const login = async ({ email, password }) => {
 

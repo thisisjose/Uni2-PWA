@@ -1,6 +1,6 @@
 import localforage from 'localforage';
 
-const API_URL = 'https://unidos-api-1.onrender.com/api'; 
+const API_URL = 'https://uni-2-api.onrender.com/api'; 
 const EVENTS_ENDPOINT = API_URL + '/events';
 const EVENT_STORE = 'events_list_cache'; 
 
